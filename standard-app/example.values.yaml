@@ -379,6 +379,32 @@ referenceGrants:
   - other-namespace-1
   - other-namespace-2
 
+# Istio VirtualServices; http, tcp and tls are passed through as-is
+virtualServices:
+  api-route:
+    gateways:
+      - istio-ingress/app-gateway
+      - mesh # without it sidecars ignore this route, so pod-to-pod calls skip retries
+    hosts:
+      - api.dev.example.com
+      - api-service.example-namespace.svc.cluster.local
+    http:
+      - route:
+          - destination:
+              host: api-service.example-namespace.svc.cluster.local
+        retries:
+          attempts: 2
+          perTryTimeout: 2s
+          retryOn: reset,connect-failure,refused-stream,503
+
+# Istio DestinationRules; trafficPolicy and subsets are passed through as-is
+destinationRules:
+  api-destination-rule:
+    host: api-service.example-namespace.svc.cluster.local
+    trafficPolicy:
+      loadBalancer:
+        simple: LEAST_CONN
+
 # Define Infrastructure Gateways (Only if you need a NEW one)
 gateways:
   # This creates a dedicated GKE Infrastructure Gateway
@@ -415,6 +441,11 @@ apps:
   #     * app/deployment and container/initcontainer (env, secrets, service, redinessProbe, resources)
   example-app-1:
     strategyType: RollingUpdate # Recreate or RollingUpdate
+    istioSidecar: # renders an Istio Sidecar selecting this app's pods
+      enabled: true
+      inboundIdleTimeout: 3s # keep under the app's keep-alive timeout, or Envoy reuses closing sockets (503 UC)
+      # inboundConnectionPool: {} # full override of inboundIdleTimeout
+      # egress: [] # defaults to [{hosts: ["*/*"]}]
     initContainers:
       exampleinitcontainer-1:
         image: google/cloud-sdk
