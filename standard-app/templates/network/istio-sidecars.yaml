@@ -1,0 +1,43 @@
+{{- range $appName, $appConfig := .Values.apps }}
+{{- with $appConfig.istioSidecar }}
+{{- if .enabled }}
+{{- $appValues := dict
+      "component" $appName
+      "Values"    $.Values
+      "Release"   $.Release
+      "labels"    (default (dict) $.Values.labels)
+    }}
+apiVersion: networking.istio.io/v1
+kind: Sidecar
+metadata:
+  name: {{ $appName }}
+  namespace: {{ $.Release.Namespace }}
+  labels:
+    {{- include "standard-app.labels" $appValues | nindent 2 }}
+spec:
+  workloadSelector:
+    labels:
+      app: {{ $appName }}
+  {{- if .inboundConnectionPool }}
+  inboundConnectionPool:
+    {{- toYaml .inboundConnectionPool | nindent 4 }}
+  {{- else if .inboundIdleTimeout }}
+  inboundConnectionPool:
+    http:
+      idleTimeout: {{ .inboundIdleTimeout }}
+  {{- end }}
+  {{- with .ingress }}
+  ingress:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  # Without an explicit egress a Sidecar narrows the workload's egress to its own namespace.
+  egress:
+    {{- toYaml (default (list (dict "hosts" (list "*/*"))) .egress) | nindent 4 }}
+  {{- with .outboundTrafficPolicy }}
+  outboundTrafficPolicy:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+---
+{{- end }}
+{{- end }}
+{{- end }}

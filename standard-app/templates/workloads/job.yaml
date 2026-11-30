@@ -4,7 +4,7 @@
       "Values"    $.Values
       "Release"   $.Release
       "labels"    (default (dict) $.Values.labels)
-    -}}
+    }}
 apiVersion: batch/v1
 kind: Job
 metadata:

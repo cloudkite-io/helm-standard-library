@@ -1,3 +1,8 @@
+# 1.13.0
+* Add Istio support: `virtualServices` and `destinationRules` maps render `VirtualService` and `DestinationRule` resources (hosts, gateways, http/tcp/tls, trafficPolicy and subsets are passed through).
+* Add `apps.<name>.istioSidecar`: renders an Istio `Sidecar` for the app's pods with an inbound idle timeout (`inboundIdleTimeout` or a full `inboundConnectionPool`) and egress defaulting to `*/*`.
+* Fix `helm lint` failing on templates that loop over apps, jobs and cronjobs: the `---` separator was glued to the next `apiVersion`. Rendered output is unchanged.
+
 # 1.11.0
 * Add KEDA support: a map under `apps.<name>.keda` renders a `ScaledObject` (min/max replicas, polling, cooldown, idle replicas, fallback, HPA behavior and triggers) and an optional `TriggerAuthentication` named after the app. `keda: true` keeps its previous behavior of only dropping `replicas`.
 

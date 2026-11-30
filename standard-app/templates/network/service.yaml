@@ -5,7 +5,7 @@
       "Values"    $.Values
       "Release"   $.Release
       "labels"    (default (dict) $.Values.labels)
-    -}}
+    }}
 
 # app global services
 {{- if $appConfig.services }}
