@@ -1,3 +1,6 @@
+# 1.13.1
+* HTTPRoute: default `parentRefs` (from `gateway`) now set `group: gateway.networking.k8s.io` and `kind: Gateway`, matching what the API server stores so ArgoCD stops reporting drift. Explicit `parentRefs` are unchanged.
+
 # 1.13.0
 * Add Istio support: `virtualServices` and `destinationRules` maps render `VirtualService` and `DestinationRule` resources (hosts, gateways, http/tcp/tls, trafficPolicy and subsets are passed through).
 * Add `apps.<name>.istioSidecar`: renders an Istio `Sidecar` for the app's pods with an inbound idle timeout (`inboundIdleTimeout` or a full `inboundConnectionPool`) and egress defaulting to `*/*`.

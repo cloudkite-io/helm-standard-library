@@ -18,11 +18,15 @@ spec:
     {{- if $route.parentRefs }}
     {{- toYaml $route.parentRefs | nindent 4 }}
     {{- else if eq (default "internal" $route.gateway) "external" }}
-    - name: traefik-gateway
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: traefik-gateway
       namespace: traefik-system
       sectionName: {{ default "https" $route.sectionName }}
     {{- else }}
-    - name: traefik-internal-gateway
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: traefik-internal-gateway
       namespace: traefik-system
       sectionName: {{ default "https" $route.sectionName }}
     {{- end }}
