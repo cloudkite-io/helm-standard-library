@@ -19,6 +19,11 @@ spec:
   schedule: {{ $cronjobConfig.schedule | quote }}
   suspend: {{ $cronjobConfig.suspend | default "false" }}
   concurrencyPolicy: {{ $cronjobConfig.concurrencyPolicy | default "Replace" }}
+  {{- range $field := list "successfulJobsHistoryLimit" "failedJobsHistoryLimit" "startingDeadlineSeconds" }}
+  {{- if hasKey $cronjobConfig $field }}
+  {{ $field }}: {{ get $cronjobConfig $field }}
+  {{- end }}
+  {{- end }}
   jobTemplate:
     metadata:
       name: {{ $cronjobName }}
@@ -29,6 +34,11 @@ spec:
         {{- end }}
     spec:
       backoffLimit: {{ $cronjobConfig.backoffLimit | default "0" }}
+      {{- range $field := list "ttlSecondsAfterFinished" "activeDeadlineSeconds" }}
+      {{- if hasKey $cronjobConfig $field }}
+      {{ $field }}: {{ get $cronjobConfig $field }}
+      {{- end }}
+      {{- end }}
       template:
         metadata:
           labels:

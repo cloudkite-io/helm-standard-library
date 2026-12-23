@@ -991,6 +991,12 @@ jobs:
 cronjobs:
   cronjobexample-1:
     schedule: 0 6 * * *
+    # Optional; Kubernetes defaults apply when unset (history 3 successful / 1 failed, no TTL or deadline)
+    successfulJobsHistoryLimit: 3
+    failedJobsHistoryLimit: 1
+    startingDeadlineSeconds: 300
+    ttlSecondsAfterFinished: 86400
+    activeDeadlineSeconds: 3600
     image: images/cronjobexample-2
     tag: dev
     labels:

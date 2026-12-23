@@ -1,3 +1,6 @@
+# 1.14.0
+* CronJobs: add optional `successfulJobsHistoryLimit`, `failedJobsHistoryLimit` and `startingDeadlineSeconds` on the CronJob, and `ttlSecondsAfterFinished` and `activeDeadlineSeconds` on its Jobs. Each is rendered only when set, `0` included, so existing values render unchanged.
+
 # 1.13.1
 * HTTPRoute: default `parentRefs` (from `gateway`) now set `group: gateway.networking.k8s.io` and `kind: Gateway`, matching what the API server stores so ArgoCD stops reporting drift. Explicit `parentRefs` are unchanged.
 
